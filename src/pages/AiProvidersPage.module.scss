@@ -618,6 +618,44 @@
   color: var(--text-secondary);
 }
 
+.providerSettingCard {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $spacing-md;
+  margin-bottom: $spacing-md;
+  padding: $spacing-md;
+  border: 1px solid var(--border-color);
+  border-radius: $radius-md;
+  background: var(--bg-secondary);
+
+  @include mobile {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.providerSettingMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.providerSettingTitle {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+
+.providerSettingWarning {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--warning-text, #92400e);
+}
+
 .openaiModelsContent {
   display: flex;
   flex-direction: column;

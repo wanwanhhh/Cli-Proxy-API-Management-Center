@@ -90,6 +90,12 @@ export const configApi = {
   updateWsAuth: (enabled: boolean) => apiClient.put('/ws-auth', { value: enabled }),
 
   /**
+   * Codex websocket 透明优先模式
+   */
+  updateCodexTransparentWebsocketMode: (enabled: boolean) =>
+    apiClient.put('/codex/transparent-websocket-mode', { value: enabled }),
+
+  /**
    * 获取强制模型前缀开关
    */
   async getForceModelPrefix(): Promise<boolean> {

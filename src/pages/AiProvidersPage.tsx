@@ -17,7 +17,7 @@ import {
 } from '@/components/providers/utils';
 import { usePageTransitionLayer } from '@/components/common/PageTransitionLayer';
 import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
-import { ampcodeApi, providersApi } from '@/services/api';
+import { ampcodeApi, configApi, providersApi } from '@/services/api';
 import { useAuthStore, useConfigStore, useNotificationStore, useThemeStore } from '@/stores';
 import type { GeminiKeyConfig, OpenAIProviderConfig, ProviderKeyConfig } from '@/types';
 import { indexUsageDetailsBySource } from '@/utils/usageIndex';
@@ -60,6 +60,7 @@ export function AiProvidersPage() {
 
   const disableControls = connectionStatus !== 'connected';
   const isSwitching = Boolean(configSwitchingKey);
+  const codexTransparentWebsocketMode = config?.codex?.transparentWebsocketMode ?? false;
 
   const pageTransitionLayer = usePageTransitionLayer();
   const isCurrentLayer = pageTransitionLayer ? pageTransitionLayer.status === 'current' : true;
@@ -367,6 +368,32 @@ export function AiProvidersPage() {
     });
   };
 
+  const toggleCodexTransparentWebsocketMode = async (enabled: boolean) => {
+    const switchingKey = 'codex:transparent-websocket-mode';
+    setConfigSwitchingKey(switchingKey);
+
+    const previousCodex = config?.codex;
+    const nextCodex = {
+      ...(previousCodex || {}),
+      transparentWebsocketMode: enabled,
+    };
+
+    updateConfigValue('codex', nextCodex);
+    clearCache('codex');
+
+    try {
+      await configApi.updateCodexTransparentWebsocketMode(enabled);
+      showNotification(t('notification.codex_transparent_websocket_mode_updated'), 'success');
+    } catch (err: unknown) {
+      const message = getErrorMessage(err);
+      updateConfigValue('codex', previousCodex);
+      clearCache('codex');
+      showNotification(`${t('notification.update_failed')}: ${message}`, 'error');
+    } finally {
+      setConfigSwitchingKey(null);
+    }
+  };
+
   return (
     <div className={styles.container}>
       <h1 className={styles.pageTitle}>{t('ai_providers.title')}</h1>
@@ -391,6 +418,7 @@ export function AiProvidersPage() {
         <div id="provider-codex">
           <CodexSection
             configs={codexConfigs}
+            transparentWebsocketMode={codexTransparentWebsocketMode}
             keyStats={keyStats}
             usageDetailsBySource={usageDetailsBySource}
             loading={loading}
@@ -400,6 +428,9 @@ export function AiProvidersPage() {
             onEdit={(index) => openEditor(`/ai-providers/codex/${index}`)}
             onDelete={(index) => void deleteProviderEntry('codex', index)}
             onToggle={(index, enabled) => void setConfigEnabled('codex', index, enabled)}
+            onToggleTransparentWebsocketMode={(enabled) =>
+              void toggleCodexTransparentWebsocketMode(enabled)
+            }
           />
         </div>
 

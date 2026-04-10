@@ -22,6 +22,7 @@ import { getStatsBySource, hasDisableAllModelsRule } from '../utils';
 
 interface CodexSectionProps {
   configs: ProviderKeyConfig[];
+  transparentWebsocketMode: boolean;
   keyStats: KeyStats;
   usageDetailsBySource: UsageDetailsBySource;
   loading: boolean;
@@ -31,10 +32,12 @@ interface CodexSectionProps {
   onEdit: (index: number) => void;
   onDelete: (index: number) => void;
   onToggle: (index: number, enabled: boolean) => void;
+  onToggleTransparentWebsocketMode: (enabled: boolean) => void;
 }
 
 export function CodexSection({
   configs,
+  transparentWebsocketMode,
   keyStats,
   usageDetailsBySource,
   loading,
@@ -44,6 +47,7 @@ export function CodexSection({
   onEdit,
   onDelete,
   onToggle,
+  onToggleTransparentWebsocketMode,
 }: CodexSectionProps) {
   const { t } = useTranslation();
   const actionsDisabled = disableControls || loading || isSwitching;
@@ -83,6 +87,25 @@ export function CodexSection({
           </Button>
         }
       >
+        <div className={styles.providerSettingCard}>
+          <div className={styles.providerSettingMeta}>
+            <div className={styles.providerSettingTitle}>
+              {t('ai_providers.codex_transparent_websocket_mode_title')}
+            </div>
+            <p className={styles.sectionHint}>
+              {t('ai_providers.codex_transparent_websocket_mode_desc')}
+            </p>
+            <p className={styles.providerSettingWarning}>
+              {t('ai_providers.codex_transparent_websocket_mode_warning')}
+            </p>
+          </div>
+          <ToggleSwitch
+            checked={transparentWebsocketMode}
+            disabled={toggleDisabled}
+            ariaLabel={t('ai_providers.codex_transparent_websocket_mode_title')}
+            onChange={(value) => void onToggleTransparentWebsocketMode(value)}
+          />
+        </div>
         <ProviderList<ProviderKeyConfig>
           items={configs}
           loading={loading}

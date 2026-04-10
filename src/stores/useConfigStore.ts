@@ -46,6 +46,7 @@ const SECTION_KEYS: RawConfigSection[] = [
   'force-model-prefix',
   'routing/strategy',
   'api-keys',
+  'codex',
   'ampcode',
   'gemini-api-key',
   'codex-api-key',
@@ -82,6 +83,8 @@ const extractSectionValue = (config: Config | null, section?: RawConfigSection) 
       return config.routingStrategy;
     case 'api-keys':
       return config.apiKeys;
+    case 'codex':
+      return config.codex;
     case 'ampcode':
       return config.ampcode;
     case 'gemini-api-key':
@@ -225,6 +228,9 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
           break;
         case 'api-keys':
           nextConfig.apiKeys = value as Config['apiKeys'];
+          break;
+        case 'codex':
+          nextConfig.codex = value as Config['codex'];
           break;
         case 'ampcode':
           nextConfig.ampcode = value as Config['ampcode'];

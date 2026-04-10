@@ -11,6 +11,10 @@ export interface QuotaExceededConfig {
   switchPreviewModel?: boolean;
 }
 
+export interface CodexConfig {
+  transparentWebsocketMode?: boolean;
+}
+
 export interface Config {
   debug?: boolean;
   proxyUrl?: string;
@@ -24,6 +28,7 @@ export interface Config {
   forceModelPrefix?: boolean;
   routingStrategy?: string;
   apiKeys?: string[];
+  codex?: CodexConfig;
   ampcode?: AmpcodeConfig;
   geminiApiKeys?: GeminiKeyConfig[];
   codexApiKeys?: ProviderKeyConfig[];
@@ -47,6 +52,7 @@ export type RawConfigSection =
   | 'force-model-prefix'
   | 'routing/strategy'
   | 'api-keys'
+  | 'codex'
   | 'ampcode'
   | 'gemini-api-key'
   | 'codex-api-key'

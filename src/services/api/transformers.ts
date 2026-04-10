@@ -9,7 +9,7 @@ import type {
   AmpcodeModelMapping,
   AmpcodeUpstreamApiKeyMapping
 } from '@/types';
-import type { Config } from '@/types/config';
+import type { CodexConfig, Config } from '@/types/config';
 import { buildHeaderObject } from '@/utils/headers';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -339,6 +339,20 @@ const normalizeAmpcodeConfig = (payload: unknown): AmpcodeConfig | undefined => 
   return config;
 };
 
+const normalizeCodexConfig = (payload: unknown): CodexConfig | undefined => {
+  const sourceRaw = isRecord(payload) ? (payload.codex ?? payload) : payload;
+  if (!isRecord(sourceRaw)) return undefined;
+
+  const transparentWebsocketMode = normalizeBoolean(
+    sourceRaw['transparent-websocket-mode'] ?? sourceRaw.transparentWebsocketMode
+  );
+  if (transparentWebsocketMode === undefined) {
+    return undefined;
+  }
+
+  return { transparentWebsocketMode };
+};
+
 /**
  * 规范化 /config 返回值
  */
@@ -398,6 +412,11 @@ export const normalizeConfigResponse = (raw: unknown): Config => {
     config.apiKeys = apiKeysRaw.map((key) => String(key)).filter((key) => key.trim() !== '');
   }
 
+  const codex = normalizeCodexConfig(raw.codex);
+  if (codex) {
+    config.codex = codex;
+  }
+
   const geminiList = raw['gemini-api-key'] ?? raw.geminiApiKey ?? raw.geminiApiKeys;
   if (Array.isArray(geminiList)) {
     config.geminiApiKeys = geminiList
@@ -455,6 +474,7 @@ export {
   normalizeHeaders,
   normalizeExcludedModels,
   normalizeAmpcodeConfig,
+  normalizeCodexConfig,
   normalizeAmpcodeModelMappings,
   normalizeAmpcodeUpstreamApiKeys
 };
